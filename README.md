@@ -63,7 +63,7 @@ Contributions, suggestions and ideas for future development are welcome.
 
 ## 📜 License
 
-To be determined.
+Licensed under the MIT License.
 
 ---
 
