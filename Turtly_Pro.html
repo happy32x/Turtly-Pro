@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Turtly Pro - Exercice 🇫🇷/🇩🇪</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐌</text></svg>">
+<link rel="stylesheet" href="css/animation_celebration.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:auto;padding:15px}
+input,button,textarea{padding:8px;margin:4px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #ccc;padding:6px}
+button{
+  cursor:pointer;
+  vertical-align: middle;
+}
+.section{
+  border:1px solid #ddd;
+  padding:10px;
+  margin:10px 0;
+  word-break: break-word;
+}
+.buttonContainer{
+  text-align: center;
+}
+#answer{
+    width:100%;
+    box-sizing:border-box;
+    resize:vertical;
+    font-size:16px;
+}
+#footer-note{
+  margin-top:30px;
+  text-align:center;
+  font-size:12px;
+  color:#777;
+}
+.highlight{
+  background: yellow;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+#progress-container{
+  width:100%;
+  height:16px;
+  background:#ddd;
+  border-radius:8px;
+  overflow:hidden;
+  margin-top:10px;
+}
+#progress-bar{
+  width:0%;
+  height:100%;
+  background:#2196F3;
+  transition:width 0.3s;
+}
+#progress-text{
+  text-align:center;
+  margin-top:4px;
+  font-size:14px;
+}
+
+td{
+  vertical-align:top;
+}
+/*.actions{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+  flex-wrap:nowrap;
+}*/
+.actions{
+  width: 86px;
+  text-align: center;
+}
+.actions button{
+  padding:2px 6px;
+  font-size:12px;
+  min-width:28px;
+  cursor:pointer;
+}
+.edit-cell{
+  width:100%;
+  min-height:50px;
+  box-sizing:border-box;
+
+  border:none;
+  outline:none;
+  background:transparent;
+
+  resize:vertical;
+  overflow:auto;
+
+  font:inherit;
+  color:inherit;
+  line-height:inherit;
+
+  padding:0;
+  margin:0;
+}
+
+.textAreaLarge{
+  width:100%;
+  min-height:80px;
+  box-sizing:border-box;
+  resize:vertical;
+}
+.inputLarge{
+  width:100%;
+  box-sizing:border-box;
+}
+
+/* Style par défaut pour les petits écrans (Mobile et Tablette) */
+.sous_section_ajouter {
+  display: flex;
+  flex-direction: column; /* Aligne verticalement */
+  width: 100%;
+}
+.ajout_phrase{
+  flex: 1; 
+}
+.sous_section_créer {
+  display: block;
+  width: 100%;
+}
+.textAreaSmall{
+  width: 100%;
+  min-height: 80px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+/* Style pour les écrans larges (Ordinateurs, min-width: 768px) */
+@media (min-width: 768px) {
+  .sous_section_ajouter {
+    flex-direction: row; /* Aligne horizontalement */
+  }
+  .sous_section_créer {
+    display: flex;
+    flex-direction: row;
+  }
+  .textAreaSmall{
+    flex: 1; 
+  }
+}
+@media (max-width:700px){
+  /*.actions{
+    flex-direction:column;
+  }*/
+  .actions{
+    width: 30px;
+  }
+  .edit-cell{
+    min-height:100px;
+  }
+  #result{
+    height: 80px;
+  }
+  #question {
+    display: flex;
+    flex-direction: column;    /* Aligne le contenu verticalement */
+    justify-content: flex-end; /* Pousse tout le texte vers le bas */
+    
+    /* Optionnel : centre le texte horizontalement 
+    align-items: center;       
+    text-align: center;    */    
+    
+    /* Important : la div doit avoir une hauteur pour voir l'effet */
+    height: 80px;             
+  }
+  table td, table th {
+    /* Étape 1 : On force la cellule à être très étroite */
+    max-width: 60px; 
+    
+    /* Étape 2 : On autorise la coupure automatique entre les mots */
+    white-space: normal; 
+    
+    /* Étape 3 : Si un mot est trop long pour la case, on le coupe proprement */
+    word-break: break-word; 
+  }
+}
+
+.section_edition{
+  margin: 0px;
+  padding: 0px;
+  border: 0px;
+}
+.btn_add_create{
+  padding-right: 7px;
+}
+</style>
+</head>
+<body>
+
+<!-- Animation de victoire -->
+<div id="victory_TURTLY_PRO" style="text-align:center;"></div>
+<div class="flash_TURTLY_PRO"></div>
+
+<!-- Titre de l'application -->
+<!-- <h1 id="AppName">🐌 Turtly Pro</h1> -->
+
+<!-- Section sauvegarder / ouvrir -->
+<div class="section section_edition">
+<!-- <h3>Sauvegarder / Ouvrir</h3> -->
+<div class="buttonContainer">
+  <button onclick="exportCSV()">💾 Sauvegarder...</button>
+  <button onclick="chooseExportDirectory()">🗃️ Sélectionner un repertoire de sauvegarde...</button>
+  <button onclick="openFilePicker()">📂 Ouvrir...</button>
+  <button>🌎 Langue ▽</button>
+  <button>🎨 Thème ▽</button>
+  <button><b>⌞⌝</b></button>
+</div>
+<input
+  type="file"
+  id="csvfile"
+  accept=".csv, .txt, text/csv, text/plain"
+  onchange="importCSV(event)"
+  style="display:none"
+>
+</div>
+
+<!-- Section Exercice -->
+<div class="section">
+  <h3 id="ExerciceName">✏️ Exercice 🇫🇷/🇩🇪 :</h3>
+
+  <div id="progress-container">
+    <div id="progress-bar"></div>
+  </div>
+  <div id="progress-text">0/0</div>
+
+  <div id="question">Ajoute des révisions puis commence.</div>
+  <input id="answer" placeholder="Ta traduction">
+  <div id="result"></div>
+  <div class="buttonContainer">
+    <button onclick="checkAnswer()">🎯 Valider</button>
+    <button onclick="nextQuestionCheck()">▶️ Suivant</button>
+    <button onclick="correctAnswer()">💡 Corriger <i>shift</i></button>
+    <button onclick="speakCurrent()">🔊 Lire <i>alt</i></button>
+    <button id="soundBtn" onclick="toggleSound()">🔊 Son auto activé</button>
+    <!-- <button onclick="refreshApp()">🔄 Actualiser l'exercice</button> -->
+  </div>
+  
+</div>
+
+<!-- Section serveur public/privé distant pour Sauvegarder/Ouvrir les révisions à distance -->
+<div class="section">
+<h3>📁 Dossiers</h3>
+<textarea id="serveurPublicPrivé" class="textAreaLarge" placeholder="Vos dossiers et fichiers 📄 de révision apparaissent ici..."></textarea>
+</div>
+
+<!-- Section Terme non maîtrisés - pour stocker les termes à réviser -->
+<div class="section">
+<h3>📚 Termes non maîtrisés</h3>
+<textarea 
+    id="serveurPublicPrivé" 
+    class="textAreaLarge" 
+    placeholder="Sélectionnez n'importe quel terme dans l'application et cliquez sur '📚 Ajoutez aux Termes non maîtrisés', et il sera ajouté ici">
+</textarea>
+</div>
+
+<!-- Section Générer une nouvelle liste de révisions automatiquement (Api GoogleTranslate, DeepL, ChatGPT, etc...) -->
+<div class="section">
+<h3>✨ Générer une nouvelle liste de révisions</h3>
+<textarea id="revisionAutomatiqueFr" class="textAreaLarge" placeholder="Votre ⚡ Prompt ici..."></textarea>
+<div class="buttonContainer">
+  <button>✨ Générer ➜ ➕ Ajouter</button>
+  <button>✨ Générer ➜ 🛠️ Créer</button>
+</div>
+</div>
+<!-- Section Générer une nouvelle liste de révisions via un prompt (Ai ChatGPT, Gemini, antropic, deepseek, etc...) -->
+<!-- <div class="section">
+<h3>⚡ Générer une nouvelle liste de révisions via un prompt</h3>
+<input id="revisionAutomatiqueFrPrompt" class="inputLarge" placeholder="Votre prompt ici...">
+<div class="buttonContainer">
+  <button>⚡ Prompt ❯ ➕ Ajouter</button>
+  <button>⚡ Prompt ❯ 🛠️ Créer</button>
+</div>
+</div> -->
+<!-- Section Créer une nouvelle liste de révisions manuellement -->
+<!-- <div class="section">
+  <h3>🛠️ Créer une nouvelle liste de révisions manuellement</h3>
+  <div class="sous_section_créer">
+    <textarea id="revisionManuelleFr" class="textAreaSmall" placeholder="FR..."></textarea>
+    <textarea id="revisionManuelleDe" class="textAreaSmall" placeholder="DE..."></textarea>
+  </div>
+  <div class="buttonContainer">
+    <button>🛠️ Créer</button>
+  </div>
+</div> -->
+<!-- Section ajouter nouvelle révision à la liste de révisions -->
+<div class="section">
+<h3>➕ Ajouter ou 🛠️ Créer une nouvelle liste de révisions</h3>
+<div class="sous_section_ajouter">
+  <input id="fr" class="ajout_phrase" placeholder="Français">
+  <input id="de" class="ajout_phrase" placeholder="Allemand">
+</div>
+<div class="buttonContainer btn_add_create">
+  <button onclick="addPhrase()">➕ Ajouter</button>
+  <button>🛠️ Créer</button>
+</div>
+</div>
+<!-- Section liste de révisions -->
+<div id="listeRevisions" class="section">
+<h3>📝 Liste de révisions</h3>
+<table id="tbl">
+  <tr>
+    <th>FR</th>
+    <th>DE</th>
+    <th>Actions</th>
+</tr>
+</table>
+</div>
+
+<!-- Section paramètre - tous les réglages de l'application se font ici, languee, thèmes, etc... -->
+<div class="section">
+<h3>⚙️ Paramètres</h3>
+<textarea 
+    id="serveurPublicPrivé" 
+    class="textAreaLarge" 
+    placeholder="tous les réglages de l'application se font ici, langues, thèmes, serveurs de révision, serveurs de données utilisateurs, configuration API, etc...">
+</textarea>
+</div>
+
+<div id="footer-note"></div>
+<script src="js/animation_celebration.js"></script>
+<script>
+//===================================================================================================================================
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual'; // Optionnel: force le contrôle manuel si besoin, ou 'auto' pour laisser le navigateur faire
+}
+//===================================================================================================================================
+const footerMessages = [
+
+  "Vous êtes ici pour faire des erreurs",
+  "Une phrase révisée aujourd'hui est une phrase retenue demain",
+  "Apprenez lentement, retenez longtemps",
+  "La régularité bat l'intensité",
+  "Une langue devient facile à force de répétition",
+  "Une erreur aujourd'hui est un progrès demain",
+  "Révise un peu chaque jour",
+  "La compréhension précède la fluidité",
+  "Apprendre une langue n'est pas un sprint mais un marathon",
+  "Réviser autant de fois que nécessaire",
+  "Ne faites pas une journée sans réviser",
+  "Les échecs d'aujourd'hui sont les succès de demain",
+  "Chaque révision est un pas vers la maîtrise",
+  "La persévérance est la clé de l'apprentissage",
+  "Chaque erreur est une opportunité d'apprendre",
+  "La répétition est la mère de l'apprentissage",
+  "Réviser, c'est renforcer la mémoire",
+  "La patience est essentielle pour apprendre une langue",
+  "Chaque révision est un investissement dans votre futur",
+  "La pratique régulière mène à la perfection",
+  "Ne sous-estimez jamais le pouvoir de la révision",
+  "Chaque révision est une victoire sur l'oubli",
+  "La constance est plus importante que l'intensité",
+  "Chaque révision est un pas de plus vers la maîtrise",
+  "La langue est un muscle, il faut l'exercer régulièrement",
+  "Chaque révision est une brique dans la construction de votre compétence linguistique",
+  "La révision est le secret de la rétention à long terme",
+  "Chaque révision est une opportunité de renforcer votre confiance",
+  "La révision est le pont entre l'apprentissage et la maîtrise",
+  "Chaque révision est une chance de corriger vos erreurs",
+  "La révision est le carburant de la mémoire",
+  "Chaque révision est une étape vers la fluidité",
+  "La révision est le chemin vers la compétence",
+  "Chaque révision est une occasion de se rapprocher de la perfection",
+  "L'apprentissage d'une langue prend des années et c'est tout à fait normal",
+  "L'apprentissage d'une langue est un voyage, et chaque révision est une étape sur ce chemin",
+  "Il faut environ 8 ans pour parfaitement maîtriser une langue, alors soyez patient et persévérant",
+  "Il faut environ 8 ans pour définitivement maîtriser une langue, alors soyez patient et persévérant",
+  "La révision est le secret pour transformer la connaissance en compétence",
+  "Le facteur le plus important n'est pas le talent mais l'exposition régulière à la langue",
+  "Si vous comprenez une phrase, vous pouvez la retenir. Si vous la répétez, vous pouvez la maîtriser",
+  "La répétition est la clé de la rétention, et la rétention est la clé de la maîtrise",
+  "Chaque révision est une opportunité de renforcer votre mémoire et d'améliorer votre compétence linguistique",
+  "La révision est le pont entre l'apprentissage et la maîtrise, et chaque révision vous rapproche de la fluidité",
+  "Chaque révision est une chance de corriger vos erreurs et de renforcer votre confiance dans la langue",
+  "La révision est le carburant de la mémoire, et chaque révision vous propulse vers la compétence et la fluidité",
+  "Chaque révision est une étape vers la fluidité, et chaque étape vous rapproche de la maîtrise de la langue",
+  "La révision est le chemin vers la compétence, et chaque révision vous rapproche de la perfection dans la langue",
+  "Chaque fois que vous comprenez ENTIÈREMENT une phrase, vous n'êtes plus en train de progresser",
+  "Chaque fois que vous ne comprenez pas ENTIÈREMENT une phrase, vous êtes en train de progresser",
+  "Ce que vous trouvez difficile aujourd'hui, est ce que vous trouverez facile demain",
+  "Révisez le même exercice plusieurs fois pendant 2 ou 3 jours",
+  "Lors d'une révision, conservez les termes dont vous n'avez pas encore la maîtrise dans 'Termes non maîtrisés'",
+  "Turtly utilise la Répétition Aléatoire Totale Restreinte (RATR) pour vous aider à mieux mémoriser les phrases",
+  "Grace à la Répétition Aléatoire Totale Restreinte (RATR), chaque révision est unique",
+  "Ne cherchez pas à retenir",
+  "Faites juste les exercices, et votre cerveau retiendra sans forcer, de manière inconsciente",
+  "Révisez autant de fois que possible",
+  "Révisez autant de fois que vous le souhaitez",
+  "Faites autant de tour de manège que vous le souhaitez",
+  "Il faut plusieurs années pour pouvoir parler une langue, alors soyez indulgent envers vous même",
+  "Mieux vaut faire 1 révision pendant plusieurs jours que plusieurs révisions en 1 jour",
+  "N'hésitez surtout pas à utiliser une outil externe pour approfondir vos connaissances sur un terme précis",
+  "Réviser c'est comme jouer un niveau dans un jeux vidéo 🕹️, il faut jouer ce niveau plusieurs fois pour enfin le réussir 🏆",
+  "Courir ne sert à rien 🏃‍♀️, prenez tout votre temps 🐌, c'est la clé 🔑",
+  "Les écouteurs et les casques audio 🎧 sont dangereux ⚠️ pour le cerveau 🧠, ne les utilisé jamais ❌",
+  "Turtly Pro 🐌 ne remplace pas vos outils et méthodes d'apprentissage traditionnelle",
+  "Faites du sport au moins deux fois par semaine 🏋️‍♂️, c'est bon pour le corps et l'esprit",
+];
+
+let phrases = JSON.parse(localStorage.getItem("phrases") || "[]");
+let current=null;
+let mode = "both"; // fr->de / de->fr / both
+let deck = [];
+let answerFinded = false;
+let shiftSeul = false;
+let editingIndex = -1;
+let textareaResizeObserver = null;
+let cycleStarted = false;
+
+//On récupère le nom du fichier depuis le localStorage
+let fileName = localStorage.getItem("fileName");
+
+let soundEnabled =
+  JSON.parse(
+    localStorage.getItem("soundEnabled")
+    ?? "true"
+  );
+
+//Les fonctions de lecture audio
+function speak(text, lang){
+  document.getElementById("answer").focus();
+  //if(!soundEnabled) return;
+  speechSynthesis.cancel();
+
+  let utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = lang;
+
+  speechSynthesis.speak(utterance);
+}
+
+/*function speakCurrent(){
+  if(!checkCurrentAnswer())return;
+
+  document.getElementById("answer").focus();
+  //if(!soundEnabled) return;
+
+  let lang;
+
+  if(current.ans === current.ref.de){
+    lang = "de-DE";
+  }else{
+    lang = "fr-FR";
+  }
+
+  speak(current.ans, lang);
+}*/
+/*function speakCurrent() {
+  if (!checkCurrentAnswer()) return;
+  document.getElementById("answer").focus();
+
+  let lang;
+  if (current.ans.trim() === current.ref.de.trim()) {
+    lang = "de-DE";
+  } else {
+    lang = "fr-FR";
+  }
+
+  speak(current.ans, lang);
+}*/
+function speakCurrent() {
+  if (!checkCurrentAnswer()) return;
+  document.getElementById("answer").focus();
+
+  // Si la question est en français → la réponse est en allemand, et vice-versa
+  const lang = (current.ask === current.ref.fr) ? "de-DE" : "fr-FR";
+  speak(current.ans, lang);
+}
+
+function addPhrase(){
+ let fr=document.getElementById("fr").value.trim();
+ let de=document.getElementById("de").value.trim();
+ if(!fr||!de){
+  alert("⚠️ Les deux champs sont obligatoires.");
+  return;
+ }
+ phrases.unshift({fr,de});
+ document.getElementById("fr").value="";
+ document.getElementById("de").value="";
+
+ save();
+ //alert("✅ une révision ajoutée avec succès.");
+ refreshApp();
+}
+
+function renderTable() {
+
+    const t = document.getElementById("tbl");
+    const html = [];
+
+    html.push(`
+        <tr>
+            <th>FR</th>
+            <th>DE</th>
+            <th>Actions</th>
+        </tr>
+    `);
+
+    for (let i = 0, len = phrases.length; i < len; i++) {
+
+        const p = phrases[i];
+        const editing = (i === editingIndex);
+
+        if (editing) {
+
+            html.push(`
+                <tr>
+
+                    <td>
+                        <textarea
+                            id="editFr${i}"
+                            class="edit-cell"
+                            onkeydown="handleEditKeys(event, ${i})"
+                        >${p.fr}</textarea>
+                    </td>
+
+                    <td>
+                        <textarea
+                            id="editDe${i}"
+                            class="edit-cell"
+                            onkeydown="handleEditKeys(event, ${i})"
+                        >${p.de}</textarea>
+                    </td>
+
+                    <td class="actions">
+                        <button onclick="saveEdit(${i})">✔️</button>
+                        <button onclick="cancelEdit()">❌</button>
+                    </td>
+
+                </tr>
+            `);
+
+        } else {
+
+            html.push(`
+                <tr>
+
+                    <td>${p.fr}</td>
+
+                    <td>${p.de}</td>
+
+                    <td class="actions">
+                        <button onclick="editPhrase(${i})">✏️</button>
+                        <button onclick="deletePhrase(${i})">🗑️</button>
+                    </td>
+
+                </tr>
+            `);
+
+        }
+
+    }
+
+    t.innerHTML = html.join("");
+
+}
+
+function editPhrase(index){
+
+    editingIndex = index;
+
+    renderTable();
+
+    setTimeout(() => {
+
+        let input = document.getElementById("editFr"+index);
+
+        synchroniserTextareas(index);
+
+        input.focus();
+        input.select();
+
+    },0);
+
+}
+
+function cancelEdit(){
+    if (textareaResizeObserver) {
+        textareaResizeObserver.disconnect();
+        textareaResizeObserver = null;
+    }
+    editingIndex = -1;
+    renderTable();
+}
+
+function saveEdit(index){
+
+  let fr =
+    document
+      .getElementById("editFr"+index)
+      .value
+      .trim();
+
+  let de =
+    document
+      .getElementById("editDe"+index)
+      .value
+      .trim();
+
+  if(!fr || !de){
+
+    alert("⚠️ Les deux champs sont obligatoires.");
+
+    return;
+
+  }
+
+  phrases[index].fr = fr;
+  phrases[index].de = de;
+
+  editingIndex = -1;
+
+  save();
+  refreshApp();
+}
+
+function deletePhrase(index){
+
+  if(!confirm("⚠️ Supprimer cette phrase ?"))
+    return;
+
+  phrases.splice(index,1);
+
+  save();
+  refreshApp();
+}
+
+function handleEditKeys(e, index){
+
+  if(e.key === "Enter"){
+
+    e.preventDefault();
+
+    saveEdit(index);
+
+  }
+
+  if(e.key === "Escape"){
+
+    e.preventDefault();
+
+    cancelEdit();
+
+  }
+
+}
+
+function nextQuestionCheck(){
+  if(!checkCurrentAnswer())return;
+  nextQuestion();
+}
+
+function nextQuestion(){
+
+ if(!phrases.length){
+   document.getElementById("question").innerText="⚠️ Ajoute des révisions pour commencer";
+   return;
+ }
+ let p=nextCard();
+ if(mode === "both" ? Math.random()<0.5 : mode === "fr"){
+   current={ask:p.fr,ans:p.de,ref:p};
+ }else{
+   current={ask:p.de,ans:p.fr,ref:p};
+ }
+ document.getElementById("question").innerText="🌍 Traduire : "+current.ask;
+ document.getElementById("answer").value="";
+ document.getElementById("result").style.opacity=0;
+ document.getElementById("result").innerText="⏳";
+ document.getElementById("answer").focus();
+
+ answerFinded = false;
+
+ if(!soundEnabled) return;
+ setTimeout(speakCurrent, 200);
+}
+
+//Surligner les fautes comisent
+function highlightDifferences(userAnswer, correctAnswer){
+
+  const user =
+      tokenize(userAnswer)
+      .filter(t => t.type==="word")
+      .map(t => t.value);
+
+  const originalWords =
+      correctAnswer
+      .replace(/[.,!?;:]/g," ")
+      .replace(/[-–—]/g," ")
+      .trim()
+      .split(/\s+/);
+
+  const correct =
+      originalWords.map(normalizeWord);
+
+  const m=user.length;
+  const n=correct.length;
+
+  let dp=Array(m+1)
+      .fill(null)
+      .map(()=>Array(n+1).fill(0));
+
+  for(let i=m-1;i>=0;i--){
+      for(let j=n-1;j>=0;j--){
+
+          if(user[i]===correct[j]){
+              dp[i][j]=dp[i+1][j+1]+1;
+          }else{
+              dp[i][j]=Math.max(
+                  dp[i+1][j],
+                  dp[i][j+1]
+              );
+          }
+
+      }
+  }
+
+  let i=0;
+  let j=0;
+
+  let result=[];
+
+  while(i<m && j<n){
+
+      if(user[i]===correct[j]){
+
+          result.push(originalWords[j]);
+          i++;
+          j++;
+
+      }else if(dp[i][j+1]>=dp[i+1][j]){
+
+          result.push(
+            `<span class="highlight">${originalWords[j]}</span>`
+          );
+
+          j++;
+
+      }else{
+
+          i++;
+
+      }
+
+  }
+
+  while(j<n){
+
+      result.push(
+        `<span class="highlight">${originalWords[j]}</span>`
+      );
+
+      j++;
+
+  }
+
+  return result.join(" ");
+
+}
+
+function checkAnswer(){
+  if(!checkCurrentAnswer())return;
+  
+  document.getElementById("answer").focus();
+
+  let userAnswer = document.getElementById("answer").value;
+  let correctAnswer = current.ans;
+
+  let isCorrect = compareAnswers(userAnswer, correctAnswer);
+
+  if(isCorrect && answerFinded){
+    nextQuestion();
+    return;
+  }
+
+  if(isCorrect){
+   document.getElementById("result").innerText="✅ Correct : " + current.ans;
+   document.getElementById("result").style.opacity=1;
+   answerFinded = true;
+   /*setTimeout(() => {
+      speak(current.ans,
+            current.ask === current.ref.fr ? "de-DE" : "fr-FR");
+   }, 500);*/
+ }else{
+   let highlighted =
+      highlightDifferences(
+         userAnswer,
+         current.ans
+      );
+
+   document.getElementById("result").innerHTML = `❌ Réponse : ${highlighted}`;
+   document.getElementById("result").style.opacity=1;
+   answerFinded = false;
+
+   if(!soundEnabled) return;
+   setTimeout(() => {
+      speak(current.ans,
+            current.ask === current.ref.fr ? "de-DE" : "fr-FR");
+   }, 500);
+ }
+
+ document.getElementById("answer").focus();
+}
+
+// Check if current exists before accessing .ans
+function checkCurrentAnswer() {
+  if(current && current.ans){
+    return true;
+  }else{
+    alert("⚠️ La liste de révisions est vide ! \n ✚ Ajoutez des révisions avant de continuer.");
+    return false;
+  }
+}
+
+function correctAnswer() {
+
+  if(!checkCurrentAnswer())return;
+
+  document.getElementById("answer").value = current.ans;
+  document.getElementById("answer").focus();
+}
+
+function shuffle(array){
+  for(let i = array.length - 1; i > 0; i--){
+    let j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function nextCard(){
+  if(deck.length === 0){
+    if(cycleStarted && phrases.length > 0){
+      launch_Animation_Celebration_TURTLY_PRO();
+    }
+    deck = [...phrases];
+    shuffle(deck);
+    progress = 0;
+    cycleStarted = true;
+  }
+  updateProgress();
+  return deck.pop();
+}
+
+// =======================================================
+// DOSSIER DE SAUVEGARDE TURLY
+// =======================================================
+const TURTLY_DB_NAME = "TurtlyDB";
+const TURTLY_DB_VERSION = 1;
+const TURTLY_STORE_NAME = "settings";
+let exportDirectoryHandle = null;
+// Ouvre la base IndexedDB
+function openTurtlyDB() {
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+            TURTLY_DB_NAME,
+            TURTLY_DB_VERSION
+        );
+
+        request.onupgradeneeded = function(event) {
+
+            const db = event.target.result;
+
+            if (!db.objectStoreNames.contains(TURTLY_STORE_NAME)) {
+                db.createObjectStore(TURTLY_STORE_NAME);
+            }
+        };
+
+        request.onsuccess = function() {
+            resolve(request.result);
+        };
+
+        request.onerror = function() {
+            reject(request.error);
+        };
+    });
+}
+// Enregistre le dossier
+async function saveExportDirectory(handle) {
+
+    const db = await openTurtlyDB();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(
+            TURTLY_STORE_NAME,
+            "readwrite"
+        );
+
+        const store = transaction.objectStore(
+            TURTLY_STORE_NAME
+        );
+
+        store.put(
+            handle,
+            "exportDirectory"
+        );
+
+        transaction.oncomplete = function() {
+            db.close();
+            resolve();
+        };
+
+        transaction.onerror = function() {
+            db.close();
+            reject(transaction.error);
+        };
+    });
+}
+// Récupère le dossier enregistré
+async function getExportDirectory() {
+
+    const db = await openTurtlyDB();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(
+            TURTLY_STORE_NAME,
+            "readonly"
+        );
+
+        const store = transaction.objectStore(
+            TURTLY_STORE_NAME
+        );
+
+        const request = store.get(
+            "exportDirectory"
+        );
+
+        request.onsuccess = function() {
+            db.close();
+            resolve(request.result || null);
+        };
+
+        request.onerror = function() {
+            db.close();
+            reject(request.error);
+        };
+    });
+}
+// L'utilisateur choisit le dossier
+async function chooseExportDirectory() {
+
+    if (!window.showDirectoryPicker) {
+
+        alert(
+            "❌ Votre navigateur ne prend pas en charge " +
+            "la sélection directe d'un dossier."
+        );
+
+        return;
+    }
+
+    try {
+
+        const handle = await window.showDirectoryPicker({
+            id: "turtly-export-directory",
+            mode: "readwrite",
+            startIn: "documents"
+        });
+
+        exportDirectoryHandle = handle;
+
+        await saveExportDirectory(handle);
+
+        alert(
+            `✅ Dossier de sauvegarde sélectionné :\n\n` +
+            `${handle.name}`
+        );
+
+    } catch (err) {
+
+        if (err.name === "AbortError") {
+            return;
+        }
+
+        console.error(
+            "Erreur sélection dossier :",
+            err
+        );
+
+        alert(
+            "❌ Impossible de sélectionner le dossier."
+        );
+    }
+}
+
+// =======================================================
+// EXPORT CSV
+// =======================================================
+
+async function exportCSV() {
+
+    const csv =
+        "FR;DE\n" +
+        phrases
+            .map(p => `"${p.fr}";"${p.de}"`)
+            .join("\n");
+
+
+    // ---------------------------------------------------
+    // File System Access API
+    // ---------------------------------------------------
+
+    if (window.showSaveFilePicker) {
+
+        try {
+
+            // Si aucun dossier n'est chargé en mémoire,
+            // on tente de récupérer celui enregistré.
+            if (!exportDirectoryHandle) {
+
+                exportDirectoryHandle =
+                    await getExportDirectory();
+            }
+
+
+            // Vérification de l'autorisation
+            if (exportDirectoryHandle) {
+
+                let permission =
+                    await exportDirectoryHandle.queryPermission({
+                        mode: "readwrite"
+                    });
+
+
+                // Le navigateur peut avoir révoqué
+                // l'autorisation.
+                if (permission !== "granted") {
+
+                    permission =
+                        await exportDirectoryHandle.requestPermission({
+                            mode: "readwrite"
+                        });
+                }
+
+
+                // Si l'autorisation est toujours refusée,
+                // on oublie le handle.
+                if (permission !== "granted") {
+
+                    exportDirectoryHandle = null;
+                }
+            }
+
+
+            // ------------------------------------------------
+            // CAS 1 : un dossier Turtly est disponible
+            // ------------------------------------------------
+
+            if (exportDirectoryHandle) {
+
+                const handle =
+                    await window.showSaveFilePicker({
+
+                        id: "turtly-export-csv",
+
+                        startIn:
+                            exportDirectoryHandle,
+
+                        suggestedName:
+                            fileName || "revisions.csv",
+
+                        types: [
+                            {
+                                description:
+                                    "Fichier CSV",
+
+                                accept: {
+                                    "text/csv": [".csv"]
+                                }
+                            },
+                            {
+                                description:
+                                    "Fichier texte",
+
+                                accept: {
+                                    "text/plain": [".txt"]
+                                }
+                            }
+                        ]
+                    });
+
+
+                const writable =
+                    await handle.createWritable();
+
+                await writable.write(csv);
+
+                await writable.close();
+
+
+                alert(
+                    "✅ Liste de révisions sauvegardée avec succès."
+                );
+
+                return;
+            }
+
+
+            // ------------------------------------------------
+            // CAS 2 : aucun dossier enregistré
+            // ------------------------------------------------
+
+            const handle =
+                await window.showSaveFilePicker({
+
+                    id: "turtly-export-csv",
+
+                    // Premier démarrage :
+                    // on ouvre dans Documents.
+                    startIn: "documents",
+
+                    suggestedName:
+                        fileName || "revisions.csv",
+
+                    types: [
+                        {
+                            description:
+                                "Fichier CSV",
+
+                            accept: {
+                                "text/csv": [".csv"]
+                            }
+                        },
+                        {
+                            description:
+                                "Fichier texte",
+
+                            accept: {
+                                "text/plain": [".txt"]
+                            }
+                        }
+                    ]
+                });
+
+
+            const writable =
+                await handle.createWritable();
+
+            await writable.write(csv);
+
+            await writable.close();
+
+
+            alert(
+                "✅ Liste de révisions sauvegardée avec succès."
+            );
+
+            return;
+
+
+        } catch (err) {
+
+            if (err.name === "AbortError") {
+                return;
+            }
+
+            console.error(
+                "Erreur sauvegarde :",
+                err
+            );
+
+            return;
+        }
+    }
+
+
+    // ---------------------------------------------------
+    // FALLBACK
+    // ---------------------------------------------------
+
+    const blob =
+        new Blob(
+            [csv],
+            {
+                type:
+                    "text/csv;charset=utf-8;"
+            }
+        );
+
+
+    const a =
+        document.createElement("a");
+
+    a.href =
+        URL.createObjectURL(blob);
+
+    a.download =
+        fileName || "revisions.csv";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    document.body.removeChild(a);
+
+    URL.revokeObjectURL(a.href);
+}
+
+//Importer un fichier
+function importCSV(e) {
+  let file = e.target.files[0];
+  if (!file) return;
+
+  let reader = new FileReader();
+  reader.onload = function() {
+    let lines = reader.result.split(/\r?\n/);
+
+    // Vérification de l'en-tête (tolérante aux espaces)
+    let header = lines[0].trim();
+    if (header !== "FR;DE" && header !== "FR ; DE" && header !== "FR; DE" && header !== "FR ;DE") {
+      alert(
+        '❌ Le fichier CSV est invalide.\n\nLa première ligne doit être exactement :\nFR;DE\n(les espaces autour du ; sont autorisés)\n\nImportation annulée.'
+      );
+      return;
+    }
+
+    let nouvellesPhrases = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      let line = lines[i].trim();
+      if (!line) continue;
+
+      // Regex qui capture le texte entre guillemets,
+      // avec éventuellement des espaces avant/après le point-virgule
+      let match = line.match(/^"([^"]*)"\s*;\s*"([^"]*)"$/);
+
+      if (!match) {
+        alert(
+          `⚠️ Erreur dans le fichier CSV à la ligne ${i + 1}.\n\n` +
+          'Chaque ligne doit être au format :\n' +
+          '"Phrase française" ; "Phrase allemande"\n' +
+          '(les espaces autour du ; sont acceptés)\n\n' +
+          "Importation annulée."
+        );
+        return;
+      }
+
+      nouvellesPhrases.push({ fr: match[1], de: match[2] });
+    }
+
+    if (phrases.length > 0 && !confirm("⚠️ L'importation remplacera la liste de révisions actuelle.\n\nVoulez-vous continuer ?")) {
+      return;
+    }
+
+    phrases = nouvellesPhrases;
+    save();
+    deck = [];
+    fileName = file.name;
+    localStorage.setItem("fileName", fileName);
+    updateTitle();
+
+    alert(`✅ ${phrases.length} révision(s) importée(s) avec succès.`);
+    refreshApp();
+  };
+
+  reader.readAsText(file, "utf-8");
+  e.target.value = "";
+}
+
+
+
+//Fonction de normalisation
+/*function normalize(text){
+  return text
+    .toLowerCase()
+
+    // Tolérance allemand
+    //.replace(/ä/g,"ae")
+    //.replace(/ö/g,"oe")
+    //.replace(/ü/g,"ue")
+    .replace(/ß/g,"ss")
+
+    // Tolérance accents
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+
+    // Tolérance ponctuation
+    //.replace(/[.,!?;:()"«»„“”-]/g, "")
+    .replace(/[.,!?;:]/g, "") 
+
+    // Tolérance des tirets manquants dans les mots
+    //.replace(/[-‑–—]/g, "")
+
+    // Apostrophes
+    .replace(/[’']/g, "'")
+
+    // Espaces
+    .replace(/\s+/g, " ")
+    .trim();
+}*/
+
+//L'enfer de la normalisation : tolérance maximale pour les fautes de frappe, accents, ponctuation, tirets, apostrophes et espaces
+// =======================================================
+// Normalisation d'un mot
+// =======================================================
+function normalizeWord(word){
+  return word
+    .toLowerCase()
+
+    // Allemand
+    //.replace(/ä/g,"ae")
+    //.replace(/ö/g,"oe")
+    //.replace(/ü/g,"ue")
+    .replace(/ß/g,"ss")
+
+    // Accents
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+
+    // Apostrophes
+    .replace(/[’']/g,"'")
+
+    .trim();
+}
+
+
+// =======================================================
+// Découpe une phrase en conservant les espaces
+// et les tirets comme séparateurs différents
+// =======================================================
+function tokenize(text){
+
+  // La ponctuation est ignorée partout
+  text = text
+    .replace(/[.,!?;:]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+
+  let tokens = [];
+
+  let current = "";
+
+  for(let i=0;i<text.length;i++){
+
+    const c = text[i];
+
+    if(c===" "){
+
+      if(current){
+        tokens.push({
+          type:"word",
+          value:normalizeWord(current)
+        });
+        current="";
+      }
+
+      tokens.push({
+        type:"space"
+      });
+
+    }
+    else if("--–—".includes(c)){
+
+      if(current){
+        tokens.push({
+          type:"word",
+          value:normalizeWord(current)
+        });
+        current="";
+      }
+
+      tokens.push({
+        type:"hyphen"
+      });
+
+    }
+    else{
+
+      current+=c;
+
+    }
+
+  }
+
+  if(current){
+
+    tokens.push({
+      type:"word",
+      value:normalizeWord(current)
+    });
+
+  }
+
+  return tokens;
+
+}
+
+
+
+// =======================================================
+// Compare deux réponses
+// =======================================================
+function compareAnswers(userAnswer,correctAnswer){
+
+  const user=tokenize(userAnswer);
+  const correct=tokenize(correctAnswer);
+
+  let i=0;
+  let j=0;
+
+  while(i<user.length && j<correct.length){
+
+    const u=user[i];
+    const c=correct[j];
+
+    //----------------------------------------------------
+    // Deux mots
+    //----------------------------------------------------
+    if(u.type==="word" && c.type==="word"){
+
+      if(u.value!==c.value)
+        return false;
+
+      i++;
+      j++;
+      continue;
+    }
+
+    //----------------------------------------------------
+    // Deux espaces
+    //----------------------------------------------------
+    if(u.type==="space" && c.type==="space"){
+
+      i++;
+      j++;
+      continue;
+    }
+
+    //----------------------------------------------------
+    // Deux tirets
+    //----------------------------------------------------
+    if(u.type==="hyphen" && c.type==="hyphen"){
+
+      i++;
+      j++;
+      continue;
+    }
+
+    //----------------------------------------------------
+    // Attendu = tiret
+    // Utilisateur = espace
+    //----------------------------------------------------
+    if(
+      c.type==="hyphen" &&
+      u.type==="space"
+    ){
+
+      i++;
+      j++;
+      continue;
+    }
+
+    //----------------------------------------------------
+    // Tout le reste est interdit
+    //----------------------------------------------------
+    return false;
+
+  }
+
+  return i===user.length && j===correct.length;
+
+}
+
+//Ouvrir l'explorateur de fichier
+function openFilePicker(){
+  document.getElementById("csvfile").click();
+}
+
+function save(){
+ localStorage.setItem("phrases",JSON.stringify(phrases));
+}
+
+//Fonction de réactualisation de la page
+function refreshApp(){
+  localStorage.setItem('scrollPosition', window.scrollY);
+  location.reload();
+}
+
+//Activer/désactiver le son
+function toggleSound(){
+
+  soundEnabled = !soundEnabled;
+  localStorage.setItem(
+    "soundEnabled",
+    JSON.stringify(soundEnabled)
+  );
+
+  if(soundEnabled){
+    updateSoundButton();
+    speakCurrent();
+  }else{
+    speechSynthesis.cancel();
+    updateSoundButton();
+  }
+
+  if(!checkCurrentAnswer())return;
+  document.getElementById("answer").focus();
+}
+
+//Rendu du btn toggle sound
+function updateSoundButton(){
+  let btn = document.getElementById("soundBtn");
+
+  if(!btn) return;
+
+  btn.innerText = soundEnabled ? "🔊 Son auto activé" : "🔇 Son auto désactivé";
+}
+
+//Fonction d'affichage aléatoire du message d'encouragement 
+function randomFooterMessage(){
+  let last = localStorage.getItem("lastFooter");
+  let index;
+
+  do{
+    index = Math.floor( Math.random() * footerMessages.length );
+  }while(
+    footerMessages.length > 1 && String(index) === last
+  );
+
+  localStorage.setItem("lastFooter", index);
+  document.getElementById("footer-note").innerHTML
+  = `${footerMessages[index]} ✍  - 60% 🐌 Turtly Pro © Copyright ${new Date().getFullYear()}, <a href="https://linktr.ee/happy32x" target="_blank">happy32x</a>`;
+}
+
+//Mise à jour de la progression
+function updateProgress(){
+
+  let total = phrases.length;
+
+  if(total === 0){
+    document.getElementById("progress-bar").style.width = "0%";
+    document.getElementById("progress-text").innerText = "0/0";
+    return;
+  }
+
+  let current = total - deck.length + 1;
+
+  if(current > total){
+    current = total;
+  }
+
+  let percent = (current / total) * 100;
+
+  document.getElementById("progress-bar").style.width =
+    percent + "%";
+
+  document.getElementById("progress-text").innerText =
+    current + "/" + total;
+
+}
+
+function updateTitle(){
+  if(fileName){
+    document.title = `Turtly Pro - Exercice 🇫🇷/🇩🇪 : ${fileName}`;
+    document.getElementById("ExerciceName").innerText=`✏️ Exercice 🇫🇷/🇩🇪 : ${fileName}`;
+  }
+}
+
+//Ici on synchronise la taille des deux textarea de création de révisions manuelles
+/*const revisionManuelleFr = document.getElementById("revisionManuelleFr");
+const revisionManuelleDe = document.getElementById("revisionManuelleDe");
+const revisionManuelleObserver = new ResizeObserver(entries => {
+    for (const entry of entries) {
+        const source = entry.target;
+        const cible = source === revisionManuelleFr ? revisionManuelleDe : revisionManuelleFr;
+
+        cible.style.height = source.offsetHeight + "px";
+    }
+});
+revisionManuelleObserver.observe(revisionManuelleFr);
+revisionManuelleObserver.observe(revisionManuelleDe);*/
+
+//Ici on synchronise la taille des deux textarea dans le tableau de la liste de révisions
+function synchroniserTextareas(index) {
+
+    const fr = document.getElementById("editFr" + index);
+    const de = document.getElementById("editDe" + index);
+
+    if (!fr || !de) return;
+
+    // Supprime un ancien observer s'il existe
+    if (textareaResizeObserver) {
+        textareaResizeObserver.disconnect();
+    }
+
+    // Même hauteur au départ
+    const hauteur = Math.max(fr.offsetHeight, de.offsetHeight);
+    fr.style.height = hauteur + "px";
+    de.style.height = hauteur + "px";
+
+    let synchronisation = false;
+
+    textareaResizeObserver = new ResizeObserver(entries => {
+
+        if (synchronisation) return;
+
+        synchronisation = true;
+
+        for (const entry of entries) {
+
+            const source = entry.target;
+            const cible = (source === fr) ? de : fr;
+
+            cible.style.height = source.offsetHeight + "px";
+
+        }
+
+        synchronisation = false;
+
+    });
+
+    textareaResizeObserver.observe(fr);
+    textareaResizeObserver.observe(de);
+
+}
+
+//Appui sur Alt pour lire l'audio
+document.addEventListener("keydown", function(e){
+  if(e.altKey && !e.ctrlKey && !e.shiftKey){
+    e.preventDefault();
+    speakCurrent();
+  }
+});
+//Appui sur Alt Gr pour lire l'audio
+document.addEventListener("keydown", function(e){
+  if (e.key === 'AltGraph') {
+      e.preventDefault();
+      speakCurrent();
+    }
+});
+//Si on appui sur entrer, on vérifie la réponse jusqu'à ce qu'elle soit correcte
+//et si elle est correcte, on passe à la question suivante
+document.getElementById("answer").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    e.preventDefault();
+    checkAnswer();
+  }
+});
+//On Appui sur Entrée Pour Ajouter un révision dans la liste de révisions
+document.getElementById("fr").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    e.preventDefault();
+    addPhrase();
+  }
+});
+document.getElementById("de").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    e.preventDefault();
+    addPhrase();
+  }
+});
+//Appui sur Shift pour corriger la réponse
+// 1. Détection de l'enfoncement
+document.getElementById("answer").addEventListener('keydown', (e) => {
+    if (e.key === 'Shift') {
+        // On suppose au départ que Shift est pressé seul
+        shiftSeul = true; 
+    } else {
+        // Si une autre touche est pressée (ex: 'h'), Shift n'est plus seul
+        shiftSeul = false; 
+    }
+});
+// 2. Détection du relâchement
+document.getElementById("answer").addEventListener('keyup', (e) => {
+    if (e.key === 'Shift') {
+        // Si Shift est relâché et qu'aucune autre touche n'a été touchée
+        if (shiftSeul) {
+            e.preventDefault(); // Bloque le comportement par défaut
+            
+            // On rempli l'input de réponse par le texte juste
+            correctAnswer();
+        }
+        // Réinitialisation pour le prochain appui
+        shiftSeul = false; 
+    }
+});
+//Si on clique en dehors de la liste de révisions, on annule l'édition
+document.addEventListener("pointerdown", function(e){
+
+    if(editingIndex === -1)
+        return;
+
+    const liste = document.getElementById("listeRevisions");
+
+    if(!liste.contains(e.target)){
+        cancelEdit();
+    }
+
+});
+
+//On affiche le titre du fichier s'il existe
+updateTitle();
+//On charge la 1ère question
+nextQuestion();
+//On rend le bouton ToggleSound
+updateSoundButton();  
+//On affiche le tableau
+renderTable();
+//On affiche un message d'encouragement aléatoire
+randomFooterMessage();
+
+//Au démarrage de l'application
+window.addEventListener("load", () => {
+  //Sauvegarde et restauration de la position de défilement
+  const positionDefilement = localStorage.getItem('scrollPosition');
+  if (positionDefilement) {
+      // On remet la page à la bonne hauteur
+      window.scrollTo(0, parseInt(positionDefilement, 10));
+      // On nettoie la sauvegarde pour ne pas bloquer les futurs chargements normaux
+      localStorage.removeItem('scrollPosition');
+  }
+});
+
+</script>
+</body>
+</html>

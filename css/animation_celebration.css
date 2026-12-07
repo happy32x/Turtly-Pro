@@ -1,0 +1,84 @@
+#victory_TURTLY_PRO{
+    position:fixed;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%) scale(.4);
+    font-size: clamp(24px, 7vw, 65px);
+    font-weight:bold;
+    color:rgb(0, 0, 0);
+    opacity:0;
+    max-height:100vh;
+    max-width:100vw;
+    max-width:min(90vw, 640px);
+    line-height:1.2;
+    text-align:center;
+    padding:0 12px;
+    box-sizing:border-box;
+    text-shadow:
+    0 0 15px gold,
+    0 0 35px gold,
+    0 0 60px orange;
+    transition:transform .6s ease, opacity .6s ease, font-size .3s ease;
+    pointer-events:none;
+    z-index:9999;
+}
+.flash_TURTLY_PRO{
+    position:fixed;
+    inset:0;
+    background:white;
+    opacity:0;
+    pointer-events:none;
+    z-index:9998;
+}
+
+@media (max-width: 700px){
+    #victory_TURTLY_PRO{
+        /*font-size:clamp(20px, 6vw, 34px);*/
+        font-size:clamp(20px, 10vw, 45px);
+        max-width:min(92vw, 480px);
+        padding:0 10px;
+        text-shadow:
+        0 0 8px gold,
+        0 0 20px gold,
+        0 0 30px orange;
+    }
+}
+
+/* Media query for screens with a maximum width of 480px */
+@media (max-width: 480px){
+    #victory_TURTLY_PRO{
+        font-size:clamp(20px, 10vw, 34px);/*clamp(20px, 6vw, 34px);*/
+        max-width:min(92vw, 480px);
+        /*font-size:clamp(18px, 5.5vw, 24px);*/
+        /*max-width:94vw;*/
+        padding:0 8px;
+    }
+}
+
+
+/*L'ancienne version
+/*
+#victory_TURTLY_PRO{
+    position:fixed;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%) scale(.4);
+    font-size:65px;
+    font-weight:bold;
+    color:rgb(0, 0, 0);
+    opacity:0;
+    text-shadow:
+    0 0 15px gold,
+    0 0 35px gold,
+    0 0 60px orange;
+    transition:.6s;
+    pointer-events:none;
+}
+.flash_TURTLY_PRO{
+    position:fixed;
+    inset:0;
+    background:white;
+    opacity:0;
+    pointer-events:none;
+}
+*/
